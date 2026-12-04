@@ -5,6 +5,7 @@ description = "Entorno de animaciones Manim: librería compartida + escenas."
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "manim>=0.22,<0.23",
+    "manim-voiceover[gtts]>=0.4,<0.5",  # voz en off (TTS) para narrate()
 ]
 
 [project.optional-dependencies]
@@ -33,3 +34,7 @@ src = ["src", "scenes"]
 select = ["E", "F", "I", "UP", "B"]
 # Manim fomenta `from manim import *`
 ignore = ["F403", "F405"]
+
+[tool.ruff.lint.per-file-ignores]
+# Las frases de narración pueden ser largas.
+"scenes/**" = ["E501"]

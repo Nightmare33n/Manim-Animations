@@ -8,12 +8,16 @@
   ./tasks.ps1 render scenes/examples/hello.py Hello -Quality h
   ./tasks.ps1 preview scenes/examples/formulas.py Pythagoras
   ./tasks.ps1 new intro/opening
+  ./tasks.ps1 series scenes/calculo -Quality h            # paralelo, jobs automáticos
+  ./tasks.ps1 series scenes/calculo -Quality h -Jobs 4    # limitar procesos
+  ./tasks.ps1 series scenes/calculo -Quality h -Voice gtts  # con voz en off
+  ./tasks.ps1 preview scenes/calculo/00_intro.py Intro -Voice gtts
   ./tasks.ps1 test
 #>
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('setup', 'render', 'preview', 'all', 'list', 'new', 'test', 'lint', 'format', 'freeze', 'doctor', 'clean', 'help')]
+    [ValidateSet('setup', 'render', 'preview', 'all', 'series', 'list', 'new', 'test', 'lint', 'format', 'freeze', 'doctor', 'clean', 'help')]
     [string]$Task = 'help',
 
     [Parameter(Position = 1)] [string]$Target,
@@ -24,6 +28,8 @@ param(
     [switch]$Gif,          # exportar como GIF
     [switch]$Png,          # solo último frame como PNG
     [switch]$Transparent,  # fondo transparente (.mov)
+    [int]$Jobs = 0,        # series: procesos en paralelo (0 = auto, 1 = secuencial)
+    [ValidateSet('none', 'gtts')] [string]$Voice = 'none',  # voz en off (TTS)
     [string[]]$Extra = @() # flags extra para `manim render`
 )
 
@@ -35,6 +41,7 @@ $Lock = Join-Path $Root 'requirements.lock'
 $PythonVersion = '3.13'
 
 Set-Location $Root  # manim.cfg se lee desde el cwd
+$env:ANIMKIT_VOICE = $Voice  # lo leen BaseScene y series (solo afecta a este proceso)
 
 function Assert-Venv {
     if (-not (Test-Path $Py)) { throw "No existe .venv. Ejecuta primero: ./tasks.ps1 setup" }
@@ -87,6 +94,13 @@ switch ($Task) {
             Write-Host "-> $($_.FullName)" -ForegroundColor Cyan
             Invoke-Py -m manim render "-q$Quality" @Extra $_.FullName -a
         }
+    }
+
+    'series' {
+        # Renderiza la playlist <carpeta>/series.txt en orden y la une en renders/
+        Assert-Venv
+        if (-not $Target) { throw 'Uso: ./tasks.ps1 series scenes/<carpeta> [-Quality h]' }
+        Invoke-Py -m animkit.series $Target -q $Quality -j $Jobs @Extra
     }
 
     'list' {

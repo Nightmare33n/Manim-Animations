@@ -66,7 +66,75 @@ proyectos se sube a `animkit`.
 | `./tasks.ps1 clean` | Borra `media/` y cachés |
 | `./tasks.ps1 doctor` | Diagnóstico del entorno |
 
+| `./tasks.ps1 series scenes/calculo -Quality h` | Renderiza una serie **en paralelo** y la une en `renders/` |
+| `./tasks.ps1 series scenes/calculo -Jobs 4` | Limita los procesos simultáneos (`-Jobs 1` = secuencial) |
+
 Flags extra para manim: `-Extra '--fps','24'`.
+
+## Series (videos de varios capítulos)
+
+Una carpeta de `scenes/` con un `series.txt` es una serie: lista `archivo.py Escena`
+en orden de reproducción. `tasks.ps1 series` renderiza cada escena y las une con
+ffmpeg en `renders/<serie>_<resolución>.mp4`. Los tests comprueban que la playlist
+apunte a escenas existentes.
+
+**Velocidad:** el renderer de Manim (Cairo) usa un solo núcleo por escena, así que
+`series` lanza varias escenas a la vez (por defecto, la mitad de los hilos de la CPU).
+Cada escena escribe su log en `media/logs/series/<serie>/<Escena>.log`. Si alguna falla
+por una carrera en la caché compartida de LaTeX, se reintenta sola en secuencia al final.
+Cada proceso usa ~300–500 MB de RAM: baja `-Jobs` si el equipo va justo de memoria.
+
+### Tutorial de Cálculo Diferencial (`scenes/calculo/`)
+
+| # | Archivo | Escenas |
+|---|---|---|
+| 0 | `00_intro.py` | Intro |
+| 1 | `01_limites.py` | LimiteIntuicion · LimitesLaterales · FormasIndeterminadas |
+| 2 | `02_derivada.py` | RectaSecante · DefinicionDerivada |
+| 3 | `03_reglas.py` | ReglasBasicas · ProductoCociente · ReglaCadena |
+| 4 | `04_lhopital.py` | LHopitalTeorema · LHopitalEjemplos · LHopitalOtrasFormas |
+| 5 | `05_analisis.py` | CrecimientoYCriticos · Concavidad |
+| 6 | `06_optimizacion.py` | ProcedimientoOptimizacion · CajaSinTapa · CercaRectangular |
+| 7 | `07_resumen.py` | Resumen |
+
+## Voz en off (TTS)
+
+`narrate()` puede además **decir** el subtítulo y esperar a que termine el audio, así que
+los tiempos se ajustan solos a la voz. Se activa con `-Voice`:
+
+```powershell
+./tasks.ps1 preview scenes/calculo/00_intro.py Intro -Voice gtts
+./tasks.ps1 series scenes/calculo -Quality h -Voice gtts   # -> renders/calculo_1080p60_gtts.mp4
+```
+
+- `gtts`: Google Translate TTS, español de México. Gratis; necesita internet; suena robótico.
+- Sin `-Voice` (o `-Voice none`): sin voz, como siempre. Los tests nunca usan voz.
+- Los audios se cachean en `media/voiceovers/`: solo se regeneran las frases que cambian.
+- `animkit/speech.py` convierte la notación en palabras (`f'(x)` → "efe prima de equis",
+  `h → 0` → "hache tiende a 0", `(x + h)²` → "…, todo al cuadrado"). Si una frase no suena
+  bien, pasa el texto hablado explícito: `self.narrate("x² → 2x", say="equis al cuadrado pasa a dos equis")`
+  o, en listas de mensajes, una tupla `("texto en pantalla", "texto hablado")`.
+- Con voz, `series` hace primero una pasada en seco secuencial que genera todos los audios
+  (la caché de manim-voiceover no admite escrituras concurrentes) y luego renderiza en paralelo.
+- Aviso inofensivo al arrancar: "SoX could not be found". SoX solo sirve para cambiar la
+  velocidad del audio, que aquí no se usa.
+
+Para cambiar de voz (Azure, ElevenLabs, local…) basta con añadir un servicio en
+`animkit/voice.py`; las escenas no cambian.
+
+## Herramientas didácticas de `animkit`
+
+En cualquier `BaseScene`:
+
+- `self.chapter(n, título, sub)` — portada de capítulo
+- `self.set_header(texto)` — título de sección (se transforma al cambiar)
+- `self.narrate(texto)` — subtítulo inferior; espera el tiempo de lectura
+- `self.write_chain(cadena, mensajes, lhs_note=..., notes=...)` — desarrollo paso a paso
+- `self.dismiss(*mobs)` / `self.clear_all(keep_header=True)`
+
+En `components` (`C`): `math`, `equation_chain` (igualdades alineadas en `=`),
+`note` (anotaciones tipo `[0/0]`), `readout` (número en vivo ligado a un `ValueTracker`),
+`plane` (ejes con estilo), `steps`, `bullets`, `card`, `box`, `place` (encaja en la zona útil).
 Sin nombre de escena se renderizan todas las del archivo.
 
 ## Añadir dependencias
