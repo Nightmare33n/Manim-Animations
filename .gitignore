@@ -1,0 +1,20 @@
+# Entorno aislado
+.venv/
+
+# Salida de Manim (videos, frames, caché Tex)
+media/
+renders/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.idea/

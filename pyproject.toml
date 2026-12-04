@@ -1,0 +1,35 @@
+[project]
+name = "animkit"
+version = "0.1.0"
+description = "Entorno de animaciones Manim: librería compartida + escenas."
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "manim>=0.22,<0.23",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "scenes"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# Manim fomenta `from manim import *`
+ignore = ["F403", "F405"]
