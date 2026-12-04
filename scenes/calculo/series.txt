@@ -1,0 +1,29 @@
+# Tutorial de Cálculo Diferencial — orden de reproducción.
+# Formato: archivo.py  Escena
+# Render + unir:  ./tasks.ps1 series scenes/calculo -Quality h
+
+00_intro.py          Intro
+
+01_limites.py        LimiteIntuicion
+01_limites.py        LimitesLaterales
+01_limites.py        FormasIndeterminadas
+
+02_derivada.py       RectaSecante
+02_derivada.py       DefinicionDerivada
+
+03_reglas.py         ReglasBasicas
+03_reglas.py         ProductoCociente
+03_reglas.py         ReglaCadena
+
+04_lhopital.py       LHopitalTeorema
+04_lhopital.py       LHopitalEjemplos
+04_lhopital.py       LHopitalOtrasFormas
+
+05_analisis.py       CrecimientoYCriticos
+05_analisis.py       Concavidad
+
+06_optimizacion.py   ProcedimientoOptimizacion
+06_optimizacion.py   CajaSinTapa
+06_optimizacion.py   CercaRectangular
+
+07_resumen.py        Resumen
